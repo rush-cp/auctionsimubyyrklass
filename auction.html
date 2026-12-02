@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Auction — IPL 2027 Auction Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="auction">
+  <div class="ambient-bg"></div>
+
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <img src="./image.png" alt="Logo" class="nav-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="nav-title">IPL 2027 AUCTION</div>
+        <div class="nav-sub">by @yourklass</div>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="auction.html" class="nav-link active">Live Auction</a>
+      <a href="budget.html" class="nav-link">Purse &amp; Slots</a>
+      <a href="squads.html" class="nav-link">Squads</a>
+    </div>
+
+    <div class="nav-actions">
+      <div id="user-team-pill" class="user-pill">TEAM: --</div>
+      <button id="reset-auction-btn" class="btn btn-danger-outline btn-sm" title="Reset All Data">Reset</button>
+    </div>
+  </nav>
+
+  <main class="page-container auction-layout">
+    <!-- Left / Primary Stage -->
+    <div class="auction-main-col">
+      <!-- Progress Bar -->
+      <div class="auction-status-bar">
+        <div class="progress-info">
+          <span id="pool-round-label" class="badge-gold">SET 1 — MARQUEE &amp; CAP</span>
+          <span id="player-counter" class="muted-text">Player 1 of 29</span>
+        </div>
+        <div class="progress-stats">
+          <span id="sold-count-label">Sold: 0</span>
+          <span>&bull;</span>
+          <span id="unsold-count-label">Unsold: 0</span>
+        </div>
+      </div>
+
+      <!-- Active Player Card -->
+      <section id="player-stage-card" class="stage-card">
+        <div id="stamp-overlay" class="stamp-overlay hidden">
+          <div id="stamp-badge" class="stamp-badge">SOLD</div>
+          <div id="stamp-subtext" class="stamp-subtext"></div>
+        </div>
+
+        <div class="stage-top-meta">
+          <span id="player-category-badge" class="meta-chip">ALL-ROUNDER</span>
+          <span id="player-origin-badge" class="meta-chip origin-overseas">OVERSEAS</span>
+          <span class="meta-chip base-price-chip">BASE: &#8377;2.00 Cr</span>
+        </div>
+
+        <div class="player-identity">
+          <div class="player-monogram" id="player-monogram">BS</div>
+          <div>
+            <h1 id="player-name" class="player-title">Loading Player...</h1>
+            <p id="player-role-detail" class="player-subtitle">IPL 2027 Auction Pool</p>
+          </div>
+        </div>
+
+        <!-- Live Bid Display -->
+        <div class="bid-display-panel">
+          <div class="bid-box">
+            <span class="bid-label">CURRENT HIGHEST BID</span>
+            <div id="current-bid-amount" class="bid-amount">&#8377;2.00 Cr</div>
+            <span id="next-bid-hint" class="bid-hint">Opening Bid: &#8377;2.00 Cr</span>
+          </div>
+
+          <div class="bid-divider"></div>
+
+          <div class="bid-box">
+            <span class="bid-label">HIGHEST BIDDER</span>
+            <div id="current-bidder-name" class="bidder-name">NO BIDS YET</div>
+            <span id="turn-status-text" class="turn-status">Waiting for opening paddle...</span>
+          </div>
+        </div>
+
+        <!-- User Controls -->
+        <div class="auction-controls">
+          <button id="bid-btn" class="btn btn-gold btn-control">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14.5 3.5L20.5 9.5L9.5 20.5L3.5 14.5L14.5 3.5Z"/><path d="M2 22L8 16"/></svg>
+            <span id="bid-btn-text">PLACE BID (&#8377;2.00 Cr)</span>
+          </button>
+
+          <button id="leave-btn" class="btn btn-charcoal btn-control">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            <span>LEAVE BIDDING</span>
+          </button>
+
+          <button id="next-player-btn" class="btn btn-emerald btn-control hidden">
+            <span>NEXT PLAYER</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+
+        <div id="user-eligibility-warning" class="warning-banner hidden"></div>
+      </section>
+
+      <!-- Live Room Feed & Auction History -->
+      <div class="dual-feed-grid">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>LIVE BIDDING ROOM LOG</h3>
+            <span class="live-dot">LIVE</span>
+          </div>
+          <div id="live-bid-feed" class="feed-list">
+            <!-- Live bid events -->
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <h3>COMPLETED AUCTION HISTORY</h3>
+            <span id="history-count" class="muted-text">0 Deals</span>
+          </div>
+          <div id="auction-history-list" class="feed-list">
+            <!-- Completed player results -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Right / All 10 Franchises Live Status -->
+    <aside class="auction-side-col">
+      <section class="panel-card teams-sidebar">
+        <div class="panel-header">
+          <h3>FRANCHISE PADDLES</h3>
+          <span class="muted-text">Purse &bull; Squad &bull; OS</span>
+        </div>
+        <div id="teams-live-board" class="teams-board-list">
+          <!-- 10 Teams Live Cards -->
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span>IPL 2027 AUCTION SIMULATOR</span>
+    <span>&bull;</span>
+    <span>by <a href="https://t.me/yourklass" target="_blank" rel="noopener noreferrer">@yourklass</a></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
