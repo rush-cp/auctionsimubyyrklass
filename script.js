@@ -228,7 +228,7 @@ function createFreshState(userTeamCode = null) {
     basePrice: BASE_PRICE
   }));
 
-  const state = {
+  return {
     userTeam: userTeamCode,
     teams,
     queue,
@@ -239,8 +239,6 @@ function createFreshState(userTeamCode = null) {
     currentLot: null,
     auctionComplete: false
   };
-
-  return state;
 }
 
 function loadState() {
@@ -306,11 +304,9 @@ function initNextLot(state) {
 
   const player = state.queue[0];
   const teamOrder = INITIAL_TEAMS.map(t => t.code);
-  // Rotate starting order slightly each lot for fairness
   const offset = (player.id + state.passNumber) % teamOrder.length;
   const rotatedOrder = [...teamOrder.slice(offset), ...teamOrder.slice(0, offset)];
 
-  // Generate secret max valuations for each AI franchise for this specific player
   const botMaxBids = {};
   rotatedOrder.forEach(code => {
     const team = state.teams[code];
@@ -320,12 +316,10 @@ function initNextLot(state) {
       return;
     }
 
-    // Reserve at least 2 Cr per remaining needed slot if purse is tight, but allow aggressive star buys
     const safeCap = Math.max(BASE_PRICE, team.budget - Math.max(0, (slotsLeft - 2) * 1.25));
     const randomFactor = 0.72 + Math.random() * 0.65;
     const rawTarget = BASE_PRICE + (team.budget * 0.28 * team.aggression * player.tier * randomFactor);
     const cappedTarget = Math.min(team.budget, Math.min(safeCap + 4.5, rawTarget));
-    // Snap to 0.25 Cr steps
     botMaxBids[code] = Math.floor(cappedTarget / BID_INCREMENT) * BID_INCREMENT;
   });
 
@@ -342,7 +336,7 @@ function initNextLot(state) {
     turnOrder: rotatedOrder,
     turnIndex: 0,
     botMaxBids,
-    status: 'BIDDING', // 'BIDDING' | 'SOLD' | 'UNSOLD'
+    status: 'BIDDING',
     feed: [
       {
         type: 'info',
@@ -351,7 +345,6 @@ function initNextLot(state) {
     ]
   };
 
-  // Auto-mark ineligible teams as passed right away
   rotatedOrder.forEach(code => {
     if (!activeTeams.includes(code)) {
       state.currentLot.passedTeams.push(code);
@@ -399,7 +392,6 @@ function checkLotResolution(state) {
 
   pruneIneligibleTeams(state);
 
-  // Case 1: Nobody has bid yet, and 0 active teams remain -> UNSOLD
   if (!lot.highestBidder && lot.activeTeams.length === 0) {
     lot.status = 'UNSOLD';
     lot.feed.unshift({
@@ -421,7 +413,6 @@ function checkLotResolution(state) {
     return true;
   }
 
-  // Case 2: A team holds the highest bid, and all other teams have passed -> SOLD
   const challengers = lot.activeTeams.filter(c => c !== lot.highestBidder);
   if (lot.highestBidder && challengers.length === 0) {
     const winnerCode = lot.highestBidder;
@@ -429,7 +420,6 @@ function checkLotResolution(state) {
     const finalPrice = roundMoney(lot.currentBid);
     const soldPlayer = state.queue.shift();
 
-    // Prevent duplicate purchase
     const alreadySold = state.soldPlayers.some(sp => sp.name === soldPlayer.name);
     if (!alreadySold) {
       winnerTeam.budget = roundMoney(winnerTeam.budget - finalPrice);
@@ -491,7 +481,6 @@ function executeBid(state, teamCode) {
     text: `${teamCode} raises paddle to ${formatCr(bidAmount)}`
   });
 
-  // Set turn pointer to team right after bidder
   const idx = lot.turnOrder.indexOf(teamCode);
   if (idx !== -1) lot.turnIndex = idx;
   advanceTurnPointer(lot);
@@ -506,7 +495,7 @@ function executePass(state, teamCode, isUserLeave = false) {
   if (!lot || lot.status !== 'BIDDING') return;
 
   lot.activeTeams = lot.activeTeams.filter(c => c !== teamCode);
-  if (!lot.passedTeams.includes(teamCode)) {
+  if (!lot.passedTeams.includes(code)) {
     lot.passedTeams.push(teamCode);
   }
 
@@ -531,13 +520,11 @@ function decideBotAction(state, botCode) {
 
   const maxWilling = lot.botMaxBids[botCode] || 0;
 
-  // Give at least 1-2 bots an opening appetite on base price if eligible
   if (!lot.highestBidder && reqBid === BASE_PRICE && maxWilling >= BASE_PRICE) {
     return Math.random() < 0.85 ? 'BID' : 'PASS';
   }
 
   if (reqBid <= maxWilling) {
-    // Small natural hesitation check so bots don't always bid robotically to exact ceiling
     if (reqBid > maxWilling - 0.5 && Math.random() < 0.25) {
       return 'PASS';
     }
@@ -611,6 +598,17 @@ function initWelcomePage() {
    PAGE 2: LIVE AUCTION ROOM (auction.html)
    ========================================================================== */
 
+function goToNextLot() {
+  clearBotTimer();
+  const state = loadState();
+  if (!state) return;
+
+  initNextLot(state);
+  const updatedState = loadState();
+  renderAuctionPage(updatedState);
+  scheduleNextTurn(updatedState);
+}
+
 function initAuctionPage() {
   let state = loadState();
   if (!state || !state.userTeam) {
@@ -623,6 +621,7 @@ function initAuctionPage() {
 
   if (!state.currentLot && !state.auctionComplete) {
     initNextLot(state);
+    state = loadState();
   }
 
   const bidBtn = document.getElementById('bid-btn');
@@ -630,39 +629,39 @@ function initAuctionPage() {
   const nextPlayerBtn = document.getElementById('next-player-btn');
 
   bidBtn.addEventListener('click', () => {
-    state = loadState();
-    const lot = state.currentLot;
+    const currentState = loadState();
+    const lot = currentState?.currentLot;
     if (!lot || lot.status !== 'BIDDING') return;
-    if (lot.highestBidder === state.userTeam) return;
+    if (lot.highestBidder === currentState.userTeam) return;
 
-    const success = executeBid(state, state.userTeam);
+    const success = executeBid(currentState, currentState.userTeam);
     if (success) {
+      const freshState = loadState();
       const bidEl = document.getElementById('current-bid-amount');
-      bidEl.classList.remove('pulse-bid');
-      void bidEl.offsetWidth;
-      bidEl.classList.add('pulse-bid');
-      renderAuctionPage(state);
-      scheduleNextTurn(state);
+      if (bidEl) {
+        bidEl.classList.remove('pulse-bid');
+        void bidEl.offsetWidth;
+        bidEl.classList.add('pulse-bid');
+      }
+      renderAuctionPage(freshState);
+      scheduleNextTurn(freshState);
     }
   });
 
   leaveBtn.addEventListener('click', () => {
-    state = loadState();
-    const lot = state.currentLot;
+    const currentState = loadState();
+    const lot = currentState?.currentLot;
     if (!lot || lot.status !== 'BIDDING') return;
-    if (!lot.activeTeams.includes(state.userTeam)) return;
+    if (!lot.activeTeams.includes(currentState.userTeam)) return;
 
-    executePass(state, state.userTeam, true);
-    renderAuctionPage(state);
-    scheduleNextTurn(state);
+    executePass(currentState, currentState.userTeam, true);
+    const freshState = loadState();
+    renderAuctionPage(freshState);
+    scheduleNextTurn(freshState);
   });
 
   nextPlayerBtn.addEventListener('click', () => {
-    clearBotTimer();
-    state = loadState();
-    initNextLot(state);
-    renderAuctionPage(state);
-    scheduleNextTurn(state);
+    goToNextLot();
   });
 
   renderAuctionPage(state);
@@ -684,31 +683,30 @@ function scheduleNextTurn(state) {
   if (!lot || lot.status !== 'BIDDING') return;
 
   if (checkLotResolution(state)) {
-    renderAuctionPage(state);
+    renderAuctionPage(loadState());
     return;
   }
 
   const currentTurnCode = getCurrentTurnTeam(lot);
   if (!currentTurnCode) {
     checkLotResolution(state);
-    renderAuctionPage(state);
+    renderAuctionPage(loadState());
     return;
   }
 
-  // If it's the user's turn, wait for user input (or auto-pass if ineligible)
   if (currentTurnCode === state.userTeam) {
     const reqBid = getNextRequiredBid(lot);
     if (!isTeamEligibleForBid(state, state.userTeam, lot.player, reqBid)) {
       executePass(state, state.userTeam, false);
-      renderAuctionPage(state);
-      scheduleNextTurn(state);
+      const freshState = loadState();
+      renderAuctionPage(freshState);
+      scheduleNextTurn(freshState);
     } else {
       renderAuctionPage(state);
     }
     return;
   }
 
-  // Otherwise, execute AI bot decision after realistic short delay
   botTimer = setTimeout(() => {
     const freshState = loadState();
     if (!freshState || !freshState.currentLot || freshState.currentLot.status !== 'BIDDING') return;
@@ -732,8 +730,9 @@ function scheduleNextTurn(state) {
       executePass(freshState, botCode, false);
     }
 
-    renderAuctionPage(freshState);
-    scheduleNextTurn(freshState);
+    const afterTurnState = loadState();
+    renderAuctionPage(afterTurnState);
+    scheduleNextTurn(afterTurnState);
   }, 620);
 }
 
@@ -747,7 +746,6 @@ function renderAuctionPage(state) {
   document.getElementById('pool-round-label').textContent =
     state.passNumber > 1 ? `ACCELERATED ROUND ${state.passNumber}` : 'IPL 2027 MAIN POOL';
 
-  // Render Teams Sidebar
   const board = document.getElementById('teams-live-board');
   board.innerHTML = '';
   INITIAL_TEAMS.forEach(t => {
@@ -779,7 +777,6 @@ function renderAuctionPage(state) {
     board.appendChild(row);
   });
 
-  // Render Auction History
   const histList = document.getElementById('auction-history-list');
   document.getElementById('history-count').textContent = `${state.history.length} Logged`;
   if (state.history.length === 0) {
@@ -801,7 +798,6 @@ function renderAuctionPage(state) {
     `).join('');
   }
 
-  // Handle Complete Auction State
   const stampOverlay = document.getElementById('stamp-overlay');
   const bidBtn = document.getElementById('bid-btn');
   const leaveBtn = document.getElementById('leave-btn');
@@ -824,7 +820,6 @@ function renderAuctionPage(state) {
     return;
   }
 
-  // Render Active Lot
   const p = lot.player;
   const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const currentNum = Math.min(29, totalSold + totalUnsold + 1);
@@ -853,7 +848,6 @@ function renderAuctionPage(state) {
     bidderNameEl.textContent = 'NO BIDS YET';
   }
 
-  // Live Feed
   const liveFeed = document.getElementById('live-bid-feed');
   liveFeed.innerHTML = lot.feed.map(entry => `
     <div class="feed-item ${entry.type === 'bid' ? 'highlight-bid' : ''} ${entry.type === 'pass' ? 'pass-log' : ''}">
@@ -861,7 +855,6 @@ function renderAuctionPage(state) {
     </div>
   `).join('');
 
-  // Stamp Overlay & Controls
   warnBanner.classList.add('hidden');
 
   if (lot.status === 'SOLD' || lot.status === 'UNSOLD') {
@@ -883,6 +876,7 @@ function renderAuctionPage(state) {
     bidBtn.classList.add('hidden');
     leaveBtn.classList.add('hidden');
     nextPlayerBtn.classList.remove('hidden');
+    nextPlayerBtn.disabled = false;
 
     const hasMore = state.queue.length > 0 || state.unsoldPool.length > 0;
     nextPlayerBtn.querySelector('span').textContent = hasMore
