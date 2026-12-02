@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL 2027 Auction Simulator — by @yourklass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="welcome">
+  <div class="ambient-bg"></div>
+
+  <main class="welcome-container">
+    <header class="welcome-hero">
+      <div class="logo-ring">
+        <img src="./image.png" alt="IPL 2027 Auction Logo" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="logo-fallback" style="display:none;">2027</div>
+      </div>
+      <div class="hero-badge">OFFICIAL AUCTION ROOM</div>
+      <h1 class="hero-title">IPL 2027 AUCTION SIMULATOR</h1>
+      <p class="hero-credit">by <a href="https://t.me/yourklass" target="_blank" rel="noopener noreferrer">@yourklass</a></p>
+      <p class="hero-subtitle">Select your franchise to enter the live auction table. Manage your purse, overseas slots, and outbid 9 AI franchises.</p>
+    </header>
+
+    <section class="franchise-selector-section">
+      <div class="section-header-row">
+        <h2>CHOOSE YOUR FRANCHISE</h2>
+        <span class="rule-pill">Max Squad: 25 &bull; Max Overseas: 8</span>
+      </div>
+
+      <div id="team-selection-grid" class="team-grid">
+        <!-- Populated dynamically via script.js -->
+      </div>
+
+      <div class="welcome-actions">
+        <button id="start-auction-btn" class="btn btn-gold btn-lg" disabled>
+          <span>SELECT A TEAM TO BEGIN</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+
+        <button id="resume-auction-btn" class="btn btn-outline hidden">
+          <span>RESUME SAVED AUCTION</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>IPL 2027 AUCTION SIMULATOR</span>
+      <span>&bull;</span>
+      <span>Created by <a href="https://t.me/yourklass" target="_blank" rel="noopener noreferrer">@yourklass</a></span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
