@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Franchise Budgets — IPL 2027 Auction Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="budget">
+  <div class="ambient-bg"></div>
+
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <img src="./image.png" alt="Logo" class="nav-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="nav-title">IPL 2027 AUCTION</div>
+        <div class="nav-sub">by @yourklass</div>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="auction.html" class="nav-link">Live Auction</a>
+      <a href="budget.html" class="nav-link active">Purse &amp; Slots</a>
+      <a href="squads.html" class="nav-link">Squads</a>
+    </div>
+
+    <div class="nav-actions">
+      <div id="user-team-pill" class="user-pill">TEAM: --</div>
+      <button id="reset-auction-btn" class="btn btn-danger-outline btn-sm">Reset</button>
+    </div>
+  </nav>
+
+  <main class="page-container">
+    <header class="page-header">
+      <div>
+        <span class="hero-badge">FINANCIAL &amp; ROSTER OVERVIEW</span>
+        <h1>FRANCHISE PURSE &amp; SQUAD SLOTS</h1>
+        <p class="muted-text">Real-time remaining purse, auction acquisitions, overseas cap (8 max), and open squad slots (25 max).</p>
+      </div>
+    </header>
+
+    <div id="budget-summary-strip" class="summary-strip">
+      <!-- Top KPIs -->
+    </div>
+
+    <section class="panel-card table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>FRANCHISE</th>
+            <th>REMAINING PURSE</th>
+            <th>AUCTION BOUGHT</th>
+            <th>TOTAL SQUAD</th>
+            <th>OVERSEAS</th>
+            <th>AVAILABLE SLOTS</th>
+            <th>OS SLOTS LEFT</th>
+          </tr>
+        </thead>
+        <tbody id="budget-table-body">
+          <!-- Populated dynamically -->
+        </tbody>
+      </table>
+    </section>
+
+    <div id="budget-mobile-cards" class="budget-cards-grid">
+      <!-- Mobile-friendly card view -->
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>IPL 2027 AUCTION SIMULATOR</span>
+    <span>&bull;</span>
+    <span>by <a href="https://t.me/yourklass" target="_blank" rel="noopener noreferrer">@yourklass</a></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
