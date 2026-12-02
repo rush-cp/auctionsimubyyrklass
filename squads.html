@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Franchise Squads — IPL 2027 Auction Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="squads">
+  <div class="ambient-bg"></div>
+
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <img src="./image.png" alt="Logo" class="nav-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="nav-title">IPL 2027 AUCTION</div>
+        <div class="nav-sub">by @yourklass</div>
+      </div>
+    </div>
+
+    <div class="nav-links">
+      <a href="auction.html" class="nav-link">Live Auction</a>
+      <a href="budget.html" class="nav-link">Purse &amp; Slots</a>
+      <a href="squads.html" class="nav-link active">Squads</a>
+    </div>
+
+    <div class="nav-actions">
+      <div id="user-team-pill" class="user-pill">TEAM: --</div>
+      <button id="reset-auction-btn" class="btn btn-danger-outline btn-sm">Reset</button>
+    </div>
+  </nav>
+
+  <main class="page-container">
+    <header class="page-header">
+      <div>
+        <span class="hero-badge">COMPLETE ROSTERS</span>
+        <h1>ALL 10 FRANCHISE SQUADS</h1>
+        <p class="muted-text">Retained players and live auction signings separated clearly. Updates automatically after every hammer fall.</p>
+      </div>
+    </header>
+
+    <!-- Search & Filter Controls -->
+    <section class="filter-bar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="squad-search-input" placeholder="Search player name across all 10 squads...">
+      </div>
+
+      <select id="squad-team-filter" class="filter-select">
+        <option value="ALL">All 10 Franchises</option>
+        <option value="CSK">CSK — Chennai Super Kings</option>
+        <option value="DC">DC — Delhi Capitals</option>
+        <option value="GT">GT — Gujarat Titans</option>
+        <option value="KKR">KKR — Kolkata Knight Riders</option>
+        <option value="LSG">LSG — Lucknow Super Giants</option>
+        <option value="MI">MI — Mumbai Indians</option>
+        <option value="PBKS">PBKS — Punjab Kings</option>
+        <option value="RR">RR — Rajasthan Royals</option>
+        <option value="RCB">RCB — Royal Challengers Bengaluru</option>
+        <option value="SRH">SRH — Sunrisers Hyderabad</option>
+      </select>
+
+      <select id="squad-type-filter" class="filter-select">
+        <option value="ALL">All Players (Retained + Bought)</option>
+        <option value="BOUGHT">Auction Purchased Only</option>
+        <option value="RETAINED">Retained / Traded Only</option>
+        <option value="OVERSEAS">Overseas Players Only</option>
+        <option value="INDIAN">Indian Players Only</option>
+      </select>
+    </section>
+
+    <div id="squads-container" class="squads-grid">
+      <!-- Populated dynamically -->
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>IPL 2027 AUCTION SIMULATOR</span>
+    <span>&bull;</span>
+    <span>by <a href="https://t.me/yourklass" target="_blank" rel="noopener noreferrer">@yourklass</a></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
